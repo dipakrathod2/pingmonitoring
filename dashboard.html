@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width">
+<title>Ping Monitor Dashboard</title>
+<style>
+body { font-family: Arial; background:#111; color:#fff; padding:10px }
+.card { padding:10px; margin:6px; border-radius:6px }
+.up { background:#1e7e34 }
+.down { background:#b30000 }
+.total { background:#ff9800 }
+</style>
+</head>
+
+<body>
+
+<h2>📡 Ping Monitor Dashboard</h2>
+
+<div id="cards"></div>
+
+<h3>❌ Down IP List</h3>
+<ul id="downlist"></ul>
+
+<script>
+var url = "https://pingmonitor-14c81-default-rtdb.firebaseio.com/.json";
+
+setInterval(function () {
+ fetch(url)
+ .then(function(res){ return res.json(); })
+ .then(function(d){
+
+ document.getElementById("cards").innerHTML =
+   '<div class="card up">UP: ' + d.dashboard.up + '</div>' +
+   '<div class="card down">DOWN: ' + d.dashboard.down + '</div>' +
+   '<div class="card total">TOTAL: ' + d.dashboard.totalIPs + '</div>' +
+   '<div>Last Update: ' + d.dashboard.lastUpdate + '</div>';
+
+ var ul = document.getElementById("downlist");
+ ul.innerHTML = "";
+
+ for (var k in d.downIPs) {
+   var ip = d.downIPs[k];
+   ul.innerHTML += '<li>' + ip.name + ' (' + ip.ip + ')</li>';
+ }
+ });
+}, 3000);
+</script>
+
+</body>
+</html>
